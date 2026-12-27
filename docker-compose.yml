@@ -1,0 +1,33 @@
+# Ready-made infra file. Chalao: docker compose up --build
+# API http://localhost:8000 par, Postgres sirf compose network ke andar.
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # Docker ke andar database ka hostname service ka naam hai: db
+      DATABASE_URL: postgresql+psycopg2://leaduser:leadpass@db:5432/leads
+      API_KEY: ${API_KEY:-}
+      ENVIRONMENT: production
+      RATE_LIMIT_PER_MINUTE: "120"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: leaduser
+      POSTGRES_PASSWORD: leadpass
+      POSTGRES_DB: leads
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U leaduser -d leads"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

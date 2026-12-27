@@ -1,0 +1,24 @@
+# Render Blueprint - free web service.
+# Deploy: Render dashboard -> New -> Blueprint -> ye repo chuno.
+# DATABASE_URL Neon se milega, deploy ke time Render poochhega (sync: false).
+services:
+  - type: web
+    name: lead-scoring-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: DATABASE_URL
+        sync: false  # Neon ka connection string yahan paste karo
+      - key: API_KEY
+        generateValue: true  # Render khud ek random key bana dega
+      - key: ENVIRONMENT
+        value: production
+      - key: RATE_LIMIT_PER_MINUTE
+        value: "120"
+      - key: NOTIFICATIONS_ENABLED
+        value: "false"
